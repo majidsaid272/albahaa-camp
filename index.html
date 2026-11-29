@@ -469,7 +469,7 @@ footer{border-top:1px solid var(--line);padding:26px 22px calc(26px + env(safe-a
 
 <section class="sec" id="booking">
  <div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow">التوفر والحجز</span><h2>اختر اليوم والفترة</h2><p>فترتان يومياً: صباحية ومسائية. اضغط على اليوم لترى الفترات المتاحة واحجز مباشرة من الموقع.</p><p class="times">الفترة الصباحية: من ٩ صباحاً إلى ٣ عصراً<br>الفترة المسائية: من ٥ مساءً إلى ١١ ليلاً</p></div></div>
+  <div class="sec-head"><div><span class="eyebrow">التوفر والحجز</span><h2>اختر اليوم والفترة</h2><p>فترتان يومياً: صباحية ومسائية. اضغط على اليوم لترى الفترات المتاحة واحجز مباشرة من الموقع.</p><p class="times">الفترة الصباحية: من ٩ صباحاً إلى ٣ عصراً<br>الفترة المسائية: من ٥ مساءً إلى ١٢ منتصف الليل<br>المبيت: من ١ إلى ٨ صباحاً</p></div></div>
   <div class="cal-wrap">
    <div class="cal">
     <div class="cal-head">
@@ -658,7 +658,7 @@ function slot(name,isB,dt){
  var label=DAYS[dt.getDay()]+' '+dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();
  var msg='السلام عليكم، أرغب بحجز الفترة ال'+name+'ية في مخيم البهاء يوم '+label+'. هل متاحة؟';
  var pr=([4,5,6].indexOf(dt.getDay())>=0)?'٥٠ ر.ع':'٣٥ ر.ع';
- var tm=name==='صباح'?'من ٩ صباحاً إلى ٣ عصراً':'من ٥ مساءً إلى ١١ ليلاً';
+ var tm=name==='صباح'?'من ٩ صباحاً إلى ٣ عصراً':'من ٥ مساءً إلى ١٢ منتصف الليل';
  return '<div class="slot"><b>الفترة ال'+name+'ية<small style="display:block;font-weight:400;font-size:13px;color:var(--dim)">'+tm+'</small></b>'+(pr&&!isB?'<span class="pr">'+pr+'</span>':'')+(isB?'<span class="tag">'+(isB==='p'?'محجوزة مبدئياً':'محجوزة')+'</span>':'<a href="book/?date='+key(dt)+'&p='+(name==='صباح'?'am':'pm')+'">احجز</a>')+'</div>'}
 function panel(dt){
  var b=booked[key(dt)]||{};

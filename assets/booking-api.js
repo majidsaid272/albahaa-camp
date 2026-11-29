@@ -5,7 +5,7 @@ window.AB = (function(){
  var transport=null,n=0;
  var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
- var PNAME={am:'الصباحية',pm:'المسائية'},PTIME={am:'من ٩ صباحاً إلى ٣ عصراً',pm:'من ٥ مساءً إلى ١١ ليلاً'};
+ var PNAME={am:'الصباحية',pm:'المسائية'},PTIME={am:'من ٩ صباحاً إلى ٣ عصراً',pm:'من ٥ مساءً إلى ١٢ منتصف الليل'};
  var SAFE={status:1,verify:1,pending:1};
  function jsonp(url,cb,fail){
   var name='__ab'+(++n)+'_'+Date.now(),s=document.createElement('script'),done=false;

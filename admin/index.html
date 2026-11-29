@@ -50,7 +50,7 @@
     <div class="f"><label class="l">الفترة</label>
      <div class="seg">
       <button type="button" data-p="am"><b>الصباحية</b><small>٩ ص – ٣ ع</small><span class="st" id="sAm"></span></button>
-      <button type="button" data-p="pm"><b>المسائية</b><small>٥ م – ١١ م</small><span class="st" id="sPm"></span></button>
+      <button type="button" data-p="pm"><b>المسائية</b><small>٥ م – ١٢ منتصف الليل</small><span class="st" id="sPm"></span></button>
      </div>
      <div class="err" id="ePer"></div>
     </div>
@@ -99,7 +99,7 @@ var pin='',tab='req',period='',status={},reqId=0,reqs=[];
 function confirmMsg(d){
  var money='\nمبلغ الحجز: '+d.price+' ريال عُماني';
  if(d.deposit!=null&&d.deposit!==''){money+='\nالعربون المدفوع: '+d.deposit+' ريال\nالمبلغ المتبقي: '+(Number(d.price)-Number(d.deposit))+' ريال'}
- return 'السلام عليكم '+d.name+'،\nتم تأكيد حجزكم في مخيم البهاء:\n'+AB.dateLabel(d.date)+'\nالفترة '+AB.PNAME[d.period]+' ('+AB.PTIME[d.period]+')'+money+'\nحيّاكم الله.';
+ return 'السلام عليكم '+d.name+'،\nتم تأكيد حجزكم في مخيم البهاء:\n'+AB.dateLabel(d.date)+'\nالفترة '+AB.PNAME[d.period]+' ('+AB.PTIME[d.period]+')'+money+'\nحيّاكم الله في مخيم البهاء.';
 }
 function rejectMsg(d){
  return 'السلام عليكم '+d.name+'،\nبخصوص طلب حجزكم في مخيم البهاء يوم '+AB.dateLabel(d.date)+' (الفترة '+AB.PNAME[d.period]+')، نعتذر لم يتم تأكيد الحجز لعدم وصول العربون. يسعدنا حجزكم في وقت آخر.';
