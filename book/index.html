@@ -23,6 +23,7 @@
  <section class="card" id="vForm">
   <div class="f"><label class="l" for="name">الاسم</label><input id="name" autocomplete="name" placeholder="اسمك الكريم"><div class="err" id="eName"></div></div>
   <div class="f"><label class="l" for="phone">رقم الواتساب</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="9XXXXXXX" dir="ltr" style="text-align:right"><div class="err" id="ePhone"></div></div>
+  <div class="f"><label class="l" for="people">عدد الأشخاص</label><input id="people" type="text" inputmode="numeric" placeholder="مثلاً ١٥" maxlength="3"><div class="err" id="ePeople"></div></div>
   <div class="f"><label class="l" for="date">التاريخ</label><input id="date" type="date"><div class="err" id="eDate"></div></div>
   <div class="f"><label class="l">الفترة</label>
    <div class="seg">
@@ -32,8 +33,9 @@
    <div class="err" id="ePer"></div>
    <p class="hint" style="margin:8px 0 0">المبيت متاح من ١ إلى ٨ صباحاً، استفسر عنه عبر واتساب.</p>
   </div>
-  <div class="f"><div class="pricebox"><span>السعر للمخيم كاملاً</span><b id="price">—</b></div></div>
-  <div class="f"><label class="l" for="note">ملاحظة (اختياري)</label><textarea id="note" placeholder="مثلاً: عدد الأشخاص، مناسبة عيد ميلاد"></textarea></div>
+  <div class="f"><div class="pricebox"><span>السعر للمخيم كاملاً</span><b id="price">—</b></div>
+   <p class="hint" style="margin:8px 0 0">إذا صادف الحجز إجازة رسمية يكون السعر ٧٠ ريالًا.</p></div>
+  <div class="f"><label class="l" for="note">ملاحظة (اختياري)</label><textarea id="note" placeholder="مثلاً: مناسبة عيد ميلاد"></textarea></div>
   <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
   <div class="alert warn" id="depositNote"></div>
@@ -65,6 +67,7 @@ var DEPOSIT_TO='77373716';
 var DEPOSIT_TEXT=DEPOSIT_TO
  ? 'يتم تأكيد الحجز بعد دفع العربون إلى الرقم التالي: <b dir="ltr" style="font-size:18px;color:var(--gold2)">'+DEPOSIT_TO+'</b>'
  : 'يتم تأكيد الحجز بعد دفع العربون. سنرسل لك رقم الدفع عبر واتساب.';
+DEPOSIT_TEXT+='<br><b>العربون لا يُسترجع.</b>';
 var $=function(id){return document.getElementById(id)};
 $('depositNote').innerHTML=DEPOSIT_TEXT;$('depositNote2').innerHTML=DEPOSIT_TEXT;
 
@@ -90,30 +93,33 @@ function refresh(){
   function(m){if(id!==reqId)return;status={};paint();$('eDate').textContent=m});
 }
 $('date').onchange=function(){$('eDate').textContent='';refresh()};
-['name','phone'].forEach(function(i){$(i).oninput=function(){$('e'+i.charAt(0).toUpperCase()+i.slice(1)).textContent=''}});
+['name','phone','people'].forEach(function(i){$(i).oninput=function(){$('e'+i.charAt(0).toUpperCase()+i.slice(1)).textContent=''}});
 
 $('save').onclick=function(){
- ['eName','ePhone','eDate','ePer','eSave'].forEach(function(i){$(i).textContent=''});
+ ['eName','ePhone','ePeople','eDate','ePer','eSave'].forEach(function(i){$(i).textContent=''});
  var name=$('name').value.trim(),phone=$('phone').value.trim(),date=$('date').value,ok=true;
  if(!name){$('eName').textContent='اكتب اسمك';ok=false}
  if(phone.replace(/\D/g,'').length<8){$('ePhone').textContent='اكتب رقم واتساب صحيح';ok=false}
+ var people=parseInt($('people').value.replace(/[٠-٩]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'.indexOf(x)}).replace(/\D/g,''),10);
+ if(!(people>=1&&people<=500)){$('ePeople').textContent='اكتب عدد الأشخاص';ok=false}
  if(!date){$('eDate').textContent='اختر التاريخ';ok=false}
  else if(date<AB.today()){$('eDate').textContent='اختر تاريخاً قادماً';ok=false}
  if(!period){$('ePer').textContent='اختر الفترة';ok=false}
  if(!ok)return;
  var btn=$('save');AB.busy(btn,true,'حجز');
- AB.call('request',{name:name,phone:phone,date:date,period:period,note:$('note').value.trim(),website:$('website').value},function(r){
+ AB.call('request',{name:name,phone:phone,people:people,date:date,period:period,note:$('note').value.trim(),website:$('website').value},function(r){
   AB.busy(btn,false,'حجز');
   if(r.taken){$('eSave').textContent='عذراً، هذه الفترة محجوزة. اختر فترة أو يوماً آخر.';period='';refresh();return}
-  done({name:name,phone:phone,date:date,period:period,price:r.price,id:r.id,note:$('note').value.trim()});
+  done({name:name,phone:phone,people:people,date:date,period:period,price:r.price,id:r.id,note:$('note').value.trim()});
  },function(m){AB.busy(btn,false,'حجز');$('eSave').textContent=m});
 };
 
 function done(d){
- $('sum').innerHTML='<b>'+AB.esc(d.name)+'</b><br>'+AB.dateLabel(d.date)+'<br>الفترة '+AB.PNAME[d.period]+' ('+AB.PTIME[d.period]+')<br>السعر: '+AB.ar(d.price)+' ريال عُماني<br>رقم الطلب: <span dir="ltr">'+d.id+'</span>';
+ $('sum').innerHTML='<b>'+AB.esc(d.name)+'</b><br>'+AB.dateLabel(d.date)+'<br>عدد الأشخاص: '+AB.ar(d.people)+'<br>الفترة '+AB.PNAME[d.period]+' ('+AB.PTIME[d.period]+')<br>السعر: '+AB.ar(d.price)+' ريال عُماني<br>رقم الطلب: <span dir="ltr">'+d.id+'</span>';
  var msg='السلام عليكم، أرغب بحجز مخيم البهاء:\n'
   +'الاسم: '+d.name+'\n'
   +'التاريخ: '+AB.dateLabel(d.date)+'\n'
+  +'عدد الأشخاص: '+d.people+'\n'
   +'الفترة: '+AB.PNAME[d.period]+' ('+AB.PTIME[d.period]+')\n'
   +'السعر: '+d.price+' ريال\n'
   +'رقمي: '+d.phone+'\n'

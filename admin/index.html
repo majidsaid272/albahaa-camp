@@ -46,6 +46,7 @@
    <div class="card" id="vForm">
     <div class="f" id="fName"><label class="l" for="name">اسم الزبون</label><input id="name" autocomplete="off" placeholder="محمد سالم"><div class="err" id="eName"></div></div>
     <div class="f" id="fPhone"><label class="l" for="phone">رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" placeholder="9XXXXXXX" dir="ltr" style="text-align:right"></div>
+    <div class="f" id="fPeople"><label class="l" for="people">عدد الأشخاص (اختياري)</label><input id="people" type="text" inputmode="numeric" maxlength="3" placeholder="مثلاً ١٥"></div>
     <div class="f"><label class="l" for="date">التاريخ</label><input id="date" type="date"><div class="err" id="eDate"></div></div>
     <div class="f"><label class="l">الفترة</label>
      <div class="seg">
@@ -63,7 +64,7 @@
      <div class="hint">المبلغ يُحسب تلقائياً حسب اليوم، وتستطيع تعديله (مثلاً العطل الرسمية ٧٠).</div>
      <div class="err" id="eMoney"></div>
     </div>
-    <div class="f"><label class="l" for="note" id="noteLbl">ملاحظة (اختياري)</label><textarea id="note" placeholder="عيد ميلاد، ١٥ شخص"></textarea></div>
+    <div class="f"><label class="l" for="note" id="noteLbl">ملاحظة (اختياري)</label><textarea id="note" placeholder="مثلاً: عيد ميلاد"></textarea></div>
     <div class="alert warn hide" id="conflict">
      <b>هذه الفترة محجوزة أو عليها طلب.</b><br>هل تريد تسجيل الحجز عليها على أي حال؟
      <div class="row2" style="margin-top:12px"><button class="btn btn-gold" id="forceYes" type="button" style="min-height:46px">نعم، سجّل</button><button class="btn btn-ghost" id="forceNo" type="button" style="min-height:46px">لا</button></div>
@@ -146,7 +147,7 @@ function setTab(t){
  if(t==='req'){loadReqs();return}
  $('vDone').classList.add('hide');$('vForm').classList.remove('hide');
  var c=t==='cancel';
- ['fPhone','fPrice'].forEach(function(id){$(id).classList.toggle('hide',c)});
+ ['fPhone','fPeople','fPrice'].forEach(function(id){$(id).classList.toggle('hide',c)});
  $('fName').querySelector('label').textContent=c?'اسم الزبون (اختياري)':'اسم الزبون';
  $('noteLbl').textContent=c?'سبب الإلغاء (اختياري)':'ملاحظة (اختياري)';
  $('note').placeholder=c?'الزبون اعتذر':'عيد ميلاد، ١٥ شخص';
@@ -168,6 +169,7 @@ function renderReqs(){
   var el=document.createElement('div');el.className='req'+(r._done?' done':'');
   var tel=AB.phoneIntl(r.phone);
   el.innerHTML='<h3>'+AB.esc(r.name)+'</h3><div class="meta">'+AB.dateLabel(r.date)+'<br>الفترة '+AB.PNAME[r.period]+' · '+AB.ar(r.price)+' ريال'
+   +(r.people?'<br>عدد الأشخاص: <b>'+AB.ar(r.people)+'</b>':'')
    +'<br>الهاتف: <a href="'+bizLink(tel,'')+'">'+AB.esc(r.phone)+'</a>'
    +(r.note?'<br>ملاحظة: '+AB.esc(r.note):'')+'<br><small style="color:var(--dim)">رقم الطلب <span dir="ltr">'+AB.esc(r.id)+'</span></small></div>';
   var acts=document.createElement('div');
@@ -247,7 +249,7 @@ function submit(force){
  if(!c){var pv=$('price').value.trim(),dv=$('deposit').value.trim();
   if(pv!==''&&Number(pv)<=0){$('eMoney').textContent='اكتب مبلغ الحجز';return}
   if(dv!==''&&pv!==''&&Number(dv)>Number(pv)){$('eMoney').textContent='العربون أكبر من مبلغ الحجز';return}}
- var d={pin:pin,name:name,phone:$('phone').value.trim(),date:date,period:period,price:$('price').value,deposit:c?'':$('deposit').value.trim(),guarantee:c?'':$('guarantee').value.trim(),note:$('note').value.trim(),force:!!force};
+ var d={pin:pin,name:name,phone:$('phone').value.trim(),date:date,period:period,price:$('price').value,deposit:c?'':$('deposit').value.trim(),guarantee:c?'':$('guarantee').value.trim(),note:$('note').value.trim(),people:c?'':$('people').value.replace(/[٠-٩]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'.indexOf(x)}).replace(/\D/g,''),force:!!force};
  var label=$('save').textContent;AB.busy($('save'),true,label);$('conflict').classList.add('hide');
  if(!c){
   AB.call('save',d,function(r){AB.busy($('save'),false,label);
@@ -270,7 +272,7 @@ function done(title,text,d,price){
  $('waConfirm').innerHTML=price!=null?waBtns(d.phone,confirmMsg({name:d.name,date:d.date,period:d.period,price:price,deposit:d.deposit,guarantee:d.guarantee}),'إرسال التأكيد'):'';
  $('vForm').classList.add('hide');$('vDone').classList.remove('hide');window.scrollTo(0,0);
 }
-$('again').onclick=function(){['name','phone','note','deposit','guarantee'].forEach(function(i){$(i).value=''});period='';setTab(tab)};
+$('again').onclick=function(){['name','phone','people','note','deposit','guarantee'].forEach(function(i){$(i).value=''});period='';setTab(tab)};
 
 /* init */
 $('date').value=AB.today();$('date').min=AB.today();
