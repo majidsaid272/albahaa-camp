@@ -6,7 +6,7 @@ window.AB = (function(){
  var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
  var PNAME={am:'الصباحية',pm:'المسائية'},PTIME={am:'من ٩ صباحاً إلى ٣ عصراً',pm:'من ٥ مساءً إلى ١٢ منتصف الليل'};
- var SAFE={status:1,verify:1,pending:1,month:1,stats:1};
+ var SAFE={status:1,verify:1,pending:1,month:1,stats:1,settings:1};
  function jsonp(url,cb,fail){
   var name='__ab'+(++n)+'_'+Date.now(),s=document.createElement('script'),done=false;
   var t=setTimeout(function(){if(!done){done=true;clean();fail('تعذّر الاتصال، تأكد من الإنترنت وحاول مرة أخرى')}},25000);
@@ -35,6 +35,10 @@ window.AB = (function(){
  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
  function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
  function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ /* يحمّل الإعدادات (الأوقات) ويحدّث أوقات الفترات المستخدمة في الرسائل */
+ function loadSettings(cb){
+  call('settings',{},function(s){if(s){if(s.timeAm)PTIME.am=s.timeAm;if(s.timePm)PTIME.pm=s.timePm}if(cb)cb(s)},function(){if(cb)cb(null)});
+ }
  function busy(btn,on,label){btn.disabled=on;btn.innerHTML=on?'<span class="spin"></span>':label}
- return {call:call,ar:ar,today:today,dateLabel:dateLabel,phoneIntl:phoneIntl,esc:esc,store:store,load:load,busy:busy,WA:WA,PNAME:PNAME,PTIME:PTIME};
+ return {loadSettings:loadSettings,call:call,ar:ar,today:today,dateLabel:dateLabel,phoneIntl:phoneIntl,esc:esc,store:store,load:load,busy:busy,WA:WA,PNAME:PNAME,PTIME:PTIME};
 })();
