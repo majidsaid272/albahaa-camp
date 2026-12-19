@@ -9,6 +9,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="../assets/booking.css">
+<style>
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.stat span{color:var(--muted);font-size:14px}
+.stat b{font-size:22px;color:var(--gold2)}
+.tbl-wrap{overflow-x:auto}
+.mtbl{width:100%;border-collapse:collapse;font-size:14px}
+.mtbl th,.mtbl td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
+.mtbl th{color:var(--muted);font-weight:700}
+.mtbl tr.tot td{font-weight:800;color:var(--gold2)}
+.tabs button{font-size:14px;padding:0 4px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -32,6 +43,8 @@
    <button type="button" class="on" data-t="req" role="tab">الطلبات <span class="badge hide" id="cnt">0</span></button>
    <button type="button" data-t="new" role="tab">حجز جديد</button>
    <button type="button" data-t="cancel" role="tab">إلغاء حجز</button>
+   <button type="button" data-t="stats" role="tab">الأرقام</button>
+   <button type="button" data-t="cal" role="tab">التقويم</button>
   </div>
 
   <!-- الطلبات -->
@@ -82,6 +95,63 @@
      <div id="waConfirm"></div>
      <button class="btn btn-ghost" id="again" type="button">رجوع</button>
     </div>
+   </div>
+  </div>
+
+  <!-- الأرقام والمصروفات -->
+  <div id="pStats" class="hide">
+   <div class="card">
+    <h2 style="font-family:'El Messiri',serif;margin:0 0 12px;font-size:20px" id="curLbl">الشهر الحالي</h2>
+    <div class="row2">
+     <div class="stat"><span>الوارد هذا الشهر</span><b id="stIn">٠</b></div>
+     <div class="stat"><span>الوارد الكلي</span><b id="stInT">٠</b></div>
+     <div class="stat"><span>المصروفات هذا الشهر</span><b id="stEx">٠</b></div>
+     <div class="stat"><span>المصروفات الكلية</span><b id="stExT">٠</b></div>
+     <div class="stat"><span>صافي هذا الشهر</span><b id="stNet">٠</b></div>
+     <div class="stat"><span>صافي الربح الكلي</span><b id="stNetT">٠</b></div>
+    </div>
+    <p class="hint">الوارد = قيمة الحجوزات المؤكدة بدون العربون والضمان، والملغاة لا تُحسب.</p>
+   </div>
+
+   <div class="card" style="margin-top:14px">
+    <h2 style="font-family:'El Messiri',serif;margin:0 0 12px;font-size:20px">تسجيل مصروف</h2>
+    <div class="row2">
+     <div><label class="l" for="expAmt">المبلغ (ر.ع)</label><input id="expAmt" type="number" inputmode="decimal" min="0" style="text-align:center;font-weight:800"></div>
+     <div><label class="l" for="expDate">التاريخ</label><input id="expDate" type="date"></div>
+    </div>
+    <div style="margin-top:10px"><label class="l" for="expPurpose">الغرض</label><input id="expPurpose" autocomplete="off" placeholder="مثلاً: بترول، ليتر، تنظيف"></div>
+    <div class="err" id="expErr" style="margin:8px 0"></div>
+    <button class="btn btn-gold" id="expSave" type="button">إضافة المصروف</button>
+   </div>
+
+   <div class="card" style="margin-top:14px">
+    <h2 style="font-family:'El Messiri',serif;margin:0 0 12px;font-size:20px">مصروفات الشهر الحالي</h2>
+    <div id="expList"><div class="empty">جاري التحميل…</div></div>
+   </div>
+
+   <div class="card" style="margin-top:14px">
+    <h2 style="font-family:'El Messiri',serif;margin:0 0 12px;font-size:20px">جميع الأشهر</h2>
+    <div class="tbl-wrap" id="monthTbl"></div>
+   </div>
+  </div>
+
+  <!-- التقويم كصورة -->
+  <div id="pCal" class="hide">
+   <div class="card">
+    <div class="row2" style="align-items:center;margin-bottom:12px">
+     <button class="btn btn-ghost" id="calNext" type="button" style="min-height:44px">&larr; الشهر التالي</button>
+     <button class="btn btn-ghost" id="calPrev" type="button" style="min-height:44px">الشهر السابق &rarr;</button>
+    </div>
+    <div class="empty" id="calMonthLbl" style="font-size:18px;font-weight:800;color:var(--gold2)"></div>
+    <div id="calHolder" style="margin-top:12px"><div class="empty">جاري التحميل…</div></div>
+    <div class="err" id="calErr" style="margin-top:8px"></div>
+   </div>
+   <div class="stack" style="margin-top:14px">
+    <div class="row2">
+     <button class="btn btn-gold" id="calCopy" type="button">نسخ الصورة</button>
+     <button class="btn btn-ghost" id="calShare" type="button">مشاركة الصورة</button>
+    </div>
+    <button class="btn btn-ghost" id="calOpen" type="button">فتح الصورة</button>
    </div>
   </div>
 
@@ -143,8 +213,11 @@ $('logout').onclick=function(){AB.store('albahaa_pin',null);location.reload()};
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){setTab(b.dataset.t)}});
 function setTab(t){
  tab=t;document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
- $('pReq').classList.toggle('hide',t!=='req');$('pForm').classList.toggle('hide',t==='req');
+ $('pReq').classList.toggle('hide',t!=='req');$('pForm').classList.toggle('hide',t!=='new'&&t!=='cancel');
+ $('pStats').classList.toggle('hide',t!=='stats');$('pCal').classList.toggle('hide',t!=='cal');
  if(t==='req'){loadReqs();return}
+ if(t==='stats'){loadStats();return}
+ if(t==='cal'){loadCal();return}
  $('vDone').classList.add('hide');$('vForm').classList.remove('hide');
  var c=t==='cancel';
  ['fPhone','fPeople','fPrice'].forEach(function(id){$(id).classList.toggle('hide',c)});
@@ -273,6 +346,119 @@ function done(title,text,d,price){
  $('vForm').classList.add('hide');$('vDone').classList.remove('hide');window.scrollTo(0,0);
 }
 $('again').onclick=function(){['name','phone','people','note','deposit','guarantee'].forEach(function(i){$(i).value=''});period='';setTab(tab)};
+
+/* الأرقام والمصروفات */
+var statsData=null;
+function money(n){return AB.ar(String(Math.round(Number(n||0)*1000)/1000))+' ر.ع'}
+function loadStats(){
+ AB.call('stats',{pin:pin},function(d){statsData=d;renderStats()},function(m){$('expErr').textContent=m});
+}
+function renderStats(){
+ var d=statsData;if(!d)return;
+ var cur=d.months.filter(function(m){return m.month===d.current})[0]||{income:0,expenses:0,net:0};
+ $('curLbl').textContent='الشهر الحالي · '+AB.ar(d.current);
+ $('stIn').textContent=money(cur.income);$('stInT').textContent=money(d.totals.income);
+ $('stEx').textContent=money(cur.expenses);$('stExT').textContent=money(d.totals.expenses);
+ $('stNet').textContent=money(cur.net);$('stNetT').textContent=money(d.totals.net);
+ // مصروفات الشهر الحالي مع زر حذف
+ var list=d.expenses.filter(function(x){return x.date.slice(0,7)===d.current});
+ $('expList').innerHTML=list.length?'':'<div class="empty">لا توجد مصروفات مسجلة في هذا الشهر.</div>';
+ list.forEach(function(x){
+  var row=document.createElement('div');row.className='req';row.style.padding='12px';
+  row.innerHTML='<div class="meta" style="margin:0">'+AB.esc(x.purpose)+' · <b>'+money(x.amount)+'</b><br><small style="color:var(--dim)">'+AB.dateLabel(x.date)+'</small></div>';
+  var del=document.createElement('button');del.className='btn btn-ghost';del.type='button';del.style.marginTop='8px';del.style.minHeight='42px';del.textContent='حذف';
+  del.onclick=function(){if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='متأكد؟ اضغط مرة ثانية';return}
+   AB.busy(del,true,'حذف');AB.call('delExpense',{pin:pin,id:x.id},function(){loadStats()},function(m){AB.busy(del,false,'حذف');$('expErr').textContent=m})};
+  row.appendChild(del);$('expList').appendChild(row);
+ });
+ // جدول كل الأشهر
+ var h='<table class="mtbl"><tr><th>الشهر</th><th>الوارد</th><th>المصروف</th><th>الصافي</th></tr>';
+ d.months.forEach(function(m){h+='<tr><td>'+AB.ar(m.month)+'</td><td>'+money(m.income)+'</td><td>'+money(m.expenses)+'</td><td><b>'+money(m.net)+'</b></td></tr>'});
+ h+='<tr class="tot"><td>المجموع</td><td>'+money(d.totals.income)+'</td><td>'+money(d.totals.expenses)+'</td><td><b>'+money(d.totals.net)+'</b></td></tr></table>';
+ $('monthTbl').innerHTML=h;
+}
+$('expDate').value=AB.today();
+$('expSave').onclick=function(){
+ $('expErr').textContent='';
+ var amt=$('expAmt').value.trim(),pur=$('expPurpose').value.trim(),dt=$('expDate').value;
+ if(!amt||Number(amt)<=0){$('expErr').textContent='اكتب مبلغ المصروف';return}
+ if(!pur){$('expErr').textContent='اكتب غرض المصروف';return}
+ if(!dt){$('expErr').textContent='اختر التاريخ';return}
+ AB.busy($('expSave'),true,'إضافة المصروف');
+ AB.call('addExpense',{pin:pin,amount:amt,purpose:pur,date:dt},function(){
+  AB.busy($('expSave'),false,'إضافة المصروف');$('expAmt').value='';$('expPurpose').value='';$('expDate').value=AB.today();loadStats()},
+  function(m){AB.busy($('expSave'),false,'إضافة المصروف');$('expErr').textContent=m});
+};
+
+/* التقويم كصورة */
+var calMonth=null,calDays={},calCanvas=null,calBlob=null,calBusy=false;
+var WEEK=['السبت','الجمعة','الخميس','الأربعاء','الثلاثاء','الاثنين','الأحد'];
+var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function monthStr(dt){return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)}
+function shiftMonth(k){var p=calMonth.split('-');var d=new Date(+p[0],+p[1]-1+k,1);calMonth=monthStr(d);loadCal()}
+function loadCal(){
+ if(!calMonth){calMonth=AB.today().slice(0,7)}
+ var p=calMonth.split('-');
+ $('calMonthLbl').textContent=MON[+p[1]-1]+' '+AB.ar(p[0]);
+ $('calErr').textContent='';
+ $('calHolder').innerHTML='<div class="empty">جاري التحميل…</div>';
+ AB.call('month',{month:calMonth},function(d){calDays=d.days||{};drawCal()},function(m){$('calErr').textContent=m;$('calHolder').innerHTML=''});
+}
+/* الفترة المحجوزة: صباح، مساء، أو اليوم كاملاً؛ والمعلّق بلون مختلف */
+function drawCal(){
+ var p=calMonth.split('-'),y=+p[0],mo=+p[1]-1;
+ var first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate();
+ var W=900,pad=40,cell=Math.floor((W-pad*2)/7),rows=Math.ceil((n+first)/7);
+ var top=190,dayTop=top+30,H=dayTop+rows*cell+130;
+ var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+ g.fillStyle='#F3EBDD';g.fillRect(0,0,W,H);
+ g.fillStyle='#4A3424';g.textAlign='center';g.textBaseline='middle';
+ g.font='bold 64px serif';g.fillText('RIVAL CAMP',W/2,90);
+ g.font='bold 34px sans-serif';g.fillText(MON[mo]+' '+AB.ar(y),W/2,150);
+ WEEK.forEach(function(w,i){g.font='bold 22px sans-serif';g.fillStyle='#4A3424';g.fillText(w,pad+cell*(6-i)+cell/2,top)});
+ for(var d=1;d<=n;d++){
+  var idx=first+d-1,row=Math.floor(idx/7),col=idx%7;
+  var x=pad+col*cell,yy=dayTop+row*cell;
+  var key=y+'-'+('0'+(mo+1)).slice(-2)+'-'+('0'+d).slice(-2);
+  var s=calDays[key]||{am:'free',pm:'free'};
+  g.fillStyle='#FFFDF8';g.strokeStyle='#B9A88F';g.lineWidth=2;
+  g.fillRect(x+4,yy+4,cell-8,cell-8);g.strokeRect(x+4,yy+4,cell-8,cell-8);
+  var half=(cell-8)/2;
+  [['am',yy+4],['pm',yy+4+half]].forEach(function(q){
+   var st=s[q[0]];
+   if(st!=='free'){g.fillStyle=st==='booked'?'#7A4E2D':'#E0A34A';g.fillRect(x+4,q[1],cell-8,half)}
+  });
+  g.strokeStyle='#B9A88F';g.beginPath();g.moveTo(x+4,yy+4+half);g.lineTo(x+cell-4,yy+4+half);g.stroke();
+  g.fillStyle='#2B1E14';g.font='bold 24px sans-serif';g.fillText(AB.ar(d),x+cell/2,yy+cell/2-4);
+ }
+ var ly=dayTop+Math.ceil((n+first)/7)*cell+30;
+ var items=[['#7A4E2D','محجوز'],['#E0A34A','بانتظار العربون'],['#FFFDF8','متاح']];
+ var lx=W-pad;g.font='20px sans-serif';g.textAlign='right';
+ items.forEach(function(it){g.fillStyle=it[0];g.fillRect(lx-22,ly-12,22,22);g.strokeStyle='#B9A88F';g.strokeRect(lx-22,ly-12,22,22);g.fillStyle='#4A3424';g.fillText(it[1],lx-34,ly);lx-=200});
+ g.textAlign='center';g.font='italic 26px serif';g.fillStyle='#4A3424';g.fillText('See you at Rival Camp',W/2,H-30);
+ calCanvas=c;
+ c.toBlob(function(b){calBlob=b});
+ $('calHolder').innerHTML='';
+ c.style.width='100%';c.style.height='auto';c.style.borderRadius='12px';
+ $('calHolder').appendChild(c);
+}
+function calFile(){return new File([calBlob],'calendar-'+calMonth+'.png',{type:'image/png'})}
+function calNeedBlob(fn){if(!calBlob){$('calErr').textContent='الصورة لم تكتمل بعد، حاول بعد ثانية';return}fn()}
+$('calNext').onclick=function(){shiftMonth(1)};
+$('calPrev').onclick=function(){shiftMonth(-1)};
+$('calCopy').onclick=function(){calNeedBlob(function(){
+ try{
+  navigator.clipboard.write([new ClipboardItem({'image/png':calBlob})]).then(function(){$('calErr').textContent='تم نسخ الصورة ✓'},function(){$('calErr').textContent='تعذّر النسخ، جرّب فتح الصورة ثم انسخها'});
+ }catch(x){$('calErr').textContent='هذا المتصفح لا يدعم نسخ الصورة، جرّب فتح الصورة'}
+})};
+$('calShare').onclick=function(){calNeedBlob(function(){
+ var f=calFile();
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'تقويم الحجوزات'}).catch(function(){})}
+ else{$('calErr').textContent='المشاركة غير مدعومة هنا، جرّب فتح الصورة'}
+})};
+$('calOpen').onclick=function(){calNeedBlob(function(){
+ var u=URL.createObjectURL(calBlob);window.open(u,'_blank');
+})};
 
 /* init */
 $('date').value=AB.today();$('date').min=AB.today();

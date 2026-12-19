@@ -6,7 +6,7 @@ window.AB = (function(){
  var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
  var PNAME={am:'الصباحية',pm:'المسائية'},PTIME={am:'من ٩ صباحاً إلى ٣ عصراً',pm:'من ٥ مساءً إلى ١٢ منتصف الليل'};
- var SAFE={status:1,verify:1,pending:1};
+ var SAFE={status:1,verify:1,pending:1,month:1,stats:1};
  function jsonp(url,cb,fail){
   var name='__ab'+(++n)+'_'+Date.now(),s=document.createElement('script'),done=false;
   var t=setTimeout(function(){if(!done){done=true;clean();fail('تعذّر الاتصال، تأكد من الإنترنت وحاول مرة أخرى')}},25000);
